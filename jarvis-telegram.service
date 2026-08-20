@@ -1,0 +1,15 @@
+[Unit]
+Description=Jarvis Telegram bot (the real, always-on Jarvis)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=harbarm
+WorkingDirectory=/home/harbarm/jarvis
+ExecStart=/home/harbarm/jarvis/venv/bin/python /home/harbarm/jarvis/telegram_bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

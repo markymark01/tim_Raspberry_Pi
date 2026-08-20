@@ -1,0 +1,14 @@
+[Unit]
+Description=Jarvis OLED boot status display
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=harbarm
+WorkingDirectory=/home/harbarm/jarvis
+ExecStart=/home/harbarm/jarvis/venv/bin/python /home/harbarm/jarvis/oled_status.py
+
+[Install]
+WantedBy=multi-user.target

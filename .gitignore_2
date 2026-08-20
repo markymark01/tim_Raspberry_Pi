@@ -1,0 +1,15 @@
+# Secrets -- never commit this. Real API keys and tokens live here.
+.env
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Jarvis's own state -- this is YOUR actual conversation history and runtime
+# state, not code. Keep it local, don't publish it.
+memory/
+run/
+
+# OS cruft
+.DS_Store

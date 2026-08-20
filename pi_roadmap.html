@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mark's Pi Roadmap</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --panel-border: #1f2937;
+    --text: #e5e9f0;
+    --muted: #8b96a5;
+    --accent: #5eead4;
+    --done: #34d399;
+    --progress: #fbbf24;
+    --planned: #60a5fa;
+    --idea: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% -10%, #16202b 0%, var(--bg) 45%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { margin-bottom: 32px; }
+  header h1 {
+    font-size: 1.9rem;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 22px 0 30px;
+  }
+  .filter-btn {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-btn:hover { color: var(--text); border-color: #334155; }
+  .filter-btn.active {
+    background: rgba(94, 234, 212, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .group { margin-bottom: 34px; }
+  .group h2 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .card:hover { border-color: #334155; }
+  .card.collapsed .notes { display: none; }
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .status-done { background: var(--done); box-shadow: 0 0 8px rgba(52,211,153,0.5); }
+  .status-progress { background: var(--progress); box-shadow: 0 0 8px rgba(251,191,36,0.5); }
+  .status-planned { background: var(--planned); box-shadow: 0 0 8px rgba(96,165,250,0.5); }
+  .status-idea { background: var(--idea); box-shadow: 0 0 8px rgba(167,139,250,0.5); }
+  .card-body { flex: 1; }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title { font-size: 1rem; font-weight: 600; }
+  .badge {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .badge-done { background: rgba(52,211,153,0.15); color: var(--done); }
+  .badge-progress { background: rgba(251,191,36,0.15); color: var(--progress); }
+  .badge-planned { background: rgba(96,165,250,0.15); color: var(--planned); }
+  .badge-idea { background: rgba(167,139,250,0.15); color: var(--idea); }
+  .card-desc {
+    color: var(--muted);
+    font-size: 0.87rem;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .notes {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--panel-border);
+    font-size: 0.83rem;
+    color: #a9b4c2;
+    line-height: 1.5;
+  }
+  .chevron {
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 3px;
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+  .card:not(.collapsed) .chevron { transform: rotate(90deg); }
+  .legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--panel-border);
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🤖 Mark's Pi Roadmap</h1>
+    <p>Everything planned or running on the Raspberry Pi for the Jarvis project — click a card for notes.</p>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="done">Done</button>
+    <button class="filter-btn" data-filter="progress">In progress</button>
+    <button class="filter-btn" data-filter="planned">Planned</button>
+    <button class="filter-btn" data-filter="idea">Idea</button>
+  </div>
+
+  <div class="group" data-group="core">
+    <h2>Core system</h2>
+
+    <div class="card collapsed" data-status="done">
+      <div class="status-dot status-done"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">Orchestrator + coding subagent</div>
+          <span class="badge badge-done">Done</span>
+        </div>
+        <div class="card-desc">Jarvis talks to you and delegates coding/file tasks to a specialist subagent.</div>
+        <div class="notes">Hand-rolled on the raw Anthropic API, no framework — <code>agent.py</code> is the generic loop both the orchestrator and the coding agent run on. Files: <code>main.py</code>, <code>orchestrator.py</code>, <code>coding_agent.py</code>, <code>agent.py</code>, <code>tools_orchestrator.py</code>, <code>tools_coding.py</code>.</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+
+    <div class="card collapsed" data-status="done">
+      <div class="status-dot status-done"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">Persistent memory</div>
+          <span class="badge badge-done">Done</span>
+        </div>
+        <div class="card-desc">Jarvis now remembers your conversation across separate runs of <code>python main.py</code>.</div>
+        <div class="notes">Every message is saved to <code>memory/jarvis_history.json</code> as it happens and reloaded on the next launch — the simplest thing that works, no database. Type <code>forget</code> at the prompt to wipe it. Known gap: nothing trims the file yet, so it grows (and costs more per message) the longer you talk across runs — a sliding window or summarization is the natural next step once that starts to bite.</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+
+    <div class="card collapsed" data-status="idea">
+      <div class="status-dot status-idea"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">More subagents</div>
+          <span class="badge badge-idea">Idea</span>
+        </div>
+        <div class="card-desc">Only one subagent exists today (coding). Pattern is designed to extend.</div>
+        <div class="notes">Each new specialist is just one more <code>tools_*.py</code> + <code>*_agent.py</code> pair, following the same recipe as <code>coding_agent.py</code>. Candidates: research agent, task-tracker agent.</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+
+    <div class="card collapsed" data-status="idea">
+      <div class="status-dot status-idea"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">Sandboxed code execution</div>
+          <span class="badge badge-idea">Idea</span>
+        </div>
+        <div class="card-desc">Coding agent can write files but can't run them yet.</div>
+        <div class="notes">Adding a <code>run_python</code> tool is straightforward mechanically, but needs real thought about what it's allowed to do before it's safe to turn on.</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+  </div>
+
+  <div class="group" data-group="infra">
+    <h2>Pi infrastructure</h2>
+
+    <div class="card collapsed" data-status="planned">
+      <div class="status-dot status-planned"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">systemd service</div>
+          <span class="badge badge-planned">Planned</span>
+        </div>
+        <div class="card-desc">Keep Jarvis running on the Pi without a terminal open.</div>
+        <div class="notes">A unit file that starts <code>python main.py</code> on boot and restarts it if it crashes — the difference between "runs while I'm SSH'd in" and "actually lives on the Pi."</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+
+    <div class="card collapsed" data-status="planned">
+      <div class="status-dot status-planned"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">Pi-hole</div>
+          <span class="badge badge-planned">Planned</span>
+        </div>
+        <div class="card-desc">Network-wide ad/tracker blocking for every device, not just one browser.</div>
+        <div class="notes">DNS-based, tiny footprint, runs fine alongside Jarvis on the same Pi. Once it's up, point the router's DNS at the Pi's IP — worth remembering that if the Pi ever goes down, the whole network's DNS goes with it until it's fixed or DNS is switched back manually.</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+  </div>
+
+  <div class="group" data-group="access">
+    <h2>Access</h2>
+
+    <div class="card collapsed" data-status="idea">
+      <div class="status-dot status-idea"></div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">Telegram bot</div>
+          <span class="badge badge-idea">Idea</span>
+        </div>
+        <div class="card-desc">Message Jarvis from anywhere, not just a terminal on the Pi.</div>
+        <div class="notes">Fastest route to "phone/multi-device access" without standing up a full website — a separate layer on top of the existing engine, not a rewrite of it.</div>
+      </div>
+      <div class="chevron">▶</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:var(--done)"></span>Done</span>
+    <span><span class="dot" style="background:var(--progress)"></span>In progress</span>
+    <span><span class="dot" style="background:var(--planned)"></span>Planned</span>
+    <span><span class="dot" style="background:var(--idea)"></span>Idea</span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('collapsed'));
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.card').forEach(card => {
+        const match = filter === 'all' || card.dataset.status === filter;
+        card.classList.toggle('hidden', !match);
+      });
+      document.querySelectorAll('.group').forEach(group => {
+        const anyVisible = [...group.querySelectorAll('.card')].some(c => !c.classList.contains('hidden'));
+        group.classList.toggle('hidden', !anyVisible);
+      });
+    });
+  });
+</script>
+</body>
+</html>
